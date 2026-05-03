@@ -1,0 +1,30 @@
+# configs/base.yaml
+model:
+  backbone_path: "D:/pythonProject/sci-paper/model/Meta-Llama-3-8B-Instruct"
+  hidden_size: 4096
+  num_layers: 32
+  load_in_8bit: true
+
+ss_adp:
+  mode: frozen_backbone
+  lambda_pred_max: 0.1
+  warmup_epochs: 3
+  detach_target: true
+  loreft_rank: 4
+  segments:
+    - {start: 6,  depth: 2, aux_dim: 128, bottleneck: 256, loss_weight: 1.0}
+    - {start: 15, depth: 2, aux_dim: 128, bottleneck: 256, loss_weight: 1.0}
+    - {start: 24, depth: 1, aux_dim: 64,  bottleneck: 128, loss_weight: 0.5}
+
+training:
+  batch_size: 32
+  lr: 2.0e-4
+  weight_decay: 0.01
+  max_epochs: 15
+  patience: 5
+  max_seq_len: 128
+  seed: 42
+  seeds: [42, 123, 456, 789, 1024]
+
+data:
+  cache_dir: "results/features"

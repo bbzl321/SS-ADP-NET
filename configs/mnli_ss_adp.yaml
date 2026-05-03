@@ -1,0 +1,5 @@
+dataset: mnli
+num_classes: 3
+metric: accuracy
+data:
+  split: validation_matched

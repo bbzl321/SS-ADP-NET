@@ -1,0 +1,3 @@
+dataset: sst2
+num_classes: 2
+metric: accuracy

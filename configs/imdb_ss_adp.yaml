@@ -1,0 +1,5 @@
+dataset: imdb
+num_classes: 2
+metric: accuracy
+training:
+  max_epochs: 10

@@ -1,0 +1,3 @@
+dataset: ag_news
+num_classes: 4
+metric: accuracy
