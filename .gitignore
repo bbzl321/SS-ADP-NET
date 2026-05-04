@@ -6,6 +6,11 @@ __pycache__/
 dist/
 build/
 
+# Private / internal notes
+.claude.md
+idea.md
+docs/
+
 # Large feature cache (300 GB) — never commit
 results/features/
 

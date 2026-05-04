@@ -1,6 +1,0 @@
-setup.py
-src/ss_adp_net.egg-info/PKG-INFO
-src/ss_adp_net.egg-info/SOURCES.txt
-src/ss_adp_net.egg-info/dependency_links.txt
-src/ss_adp_net.egg-info/top_level.txt
-src/utils/__init__.py
