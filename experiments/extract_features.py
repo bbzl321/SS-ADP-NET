@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.data.feature_extractor import extract_and_save
+from src.data.feature_extractor import load_backbone, extract_and_save
 
 DATASETS = [
     ("sst2",    "train"),
@@ -34,19 +34,23 @@ def main():
                         help="Limit samples per split for quick test (e.g. 200)")
     args = parser.parse_args()
 
+    print(f"Loading backbone from {args.backbone}")
+    model, tokenizer = load_backbone(args.backbone, load_in_8bit=not args.no_8bit)
+
     for dataset_name, split in DATASETS:
         print(f"\n{'='*60}")
         print(f"Extracting {dataset_name} / {split}")
         extract_and_save(
             dataset_name=dataset_name,
             split=split,
-            backbone_path=args.backbone,
             out_dir=args.out_dir,
+            model=model,
+            tokenizer=tokenizer,
             max_seq_len=args.max_seq_len,
             batch_size=args.batch_size,
-            load_in_8bit=not args.no_8bit,
             max_samples=args.max_samples,
         )
+
     print("\nAll extractions complete.")
 
 
