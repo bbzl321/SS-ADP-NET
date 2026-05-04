@@ -1,0 +1,125 @@
+"""
+Train one method on one dataset for one seed and save results.
+
+Usage:
+  python experiments/run_main.py --method ss_adp --dataset sst2 --seed 42
+  python experiments/run_main.py --method frozen_probe --dataset ag_news --seed 42
+"""
+import argparse
+import json
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+from src.data.cached_dataset import CachedFeatureDataset, make_collate_fn
+from src.utils.config import load_config
+from src.training.trainer import SSADPTrainer
+
+DATASET_SPLITS = {
+    "sst2":    ("train", "validation"),
+    "ag_news": ("train", "validation"),
+    "imdb":    ("train", "validation"),
+    "mnli":    ("train", "validation_matched"),
+}
+NUM_CLASSES = {"sst2": 2, "ag_news": 4, "imdb": 2, "mnli": 3}
+
+DATASET_TO_CFG = {
+    "sst2":    "configs/sst2_ss_adp.yaml",
+    "ag_news": "configs/agnews_ss_adp.yaml",
+    "imdb":    "configs/imdb_ss_adp.yaml",
+    "mnli":    "configs/mnli_ss_adp.yaml",
+}
+
+
+def build_model(method: str, cfg: dict, num_classes: int):
+    main_dim   = cfg["model"]["hidden_size"]
+    num_layers = cfg["model"]["num_layers"]
+
+    if method == "frozen_probe":
+        from src.baselines.frozen_probe import FrozenLinearProbe
+        return FrozenLinearProbe(main_dim, num_classes)
+    elif method == "deep_supervision":
+        from src.baselines.deep_supervision import DeepSupervisionClassifier
+        return DeepSupervisionClassifier(main_dim, num_classes)
+    elif method == "houlsby":
+        from src.baselines.houlsby_adapter import HoulsbyAdapterClassifier
+        return HoulsbyAdapterClassifier(main_dim, num_layers, num_classes, bottleneck=64)
+    elif method == "ia3":
+        from src.baselines.ia3_baseline import IA3Classifier
+        return IA3Classifier(main_dim, num_classes)
+    elif method == "ss_adp":
+        from src.model.ss_adp_wrapper import SSADPClassifier
+        return SSADPClassifier(main_dim, num_layers, num_classes, cfg["ss_adp"]["segments"])
+    else:
+        raise ValueError(f"Unknown method: {method}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--method",   required=True,
+                        choices=["frozen_probe", "deep_supervision", "houlsby", "ia3", "ss_adp"])
+    parser.add_argument("--dataset",  required=True,
+                        choices=["sst2", "ag_news", "imdb", "mnli"])
+    parser.add_argument("--seed",     type=int, default=42)
+    parser.add_argument("--base_cfg", default="configs/base.yaml")
+    parser.add_argument("--out_dir",  default="results/main")
+    parser.add_argument("--device",   default="cuda")
+    args = parser.parse_args()
+
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    random.seed(args.seed)
+
+    cfg = load_config(args.base_cfg, DATASET_TO_CFG[args.dataset])
+    num_classes = NUM_CLASSES[args.dataset]
+    tr_split, val_split = DATASET_SPLITS[args.dataset]
+
+    print(f"Loading cached features for {args.dataset} ...")
+    train_ds = CachedFeatureDataset(cfg["data"]["cache_dir"], args.dataset, tr_split)
+    val_ds   = CachedFeatureDataset(cfg["data"]["cache_dir"], args.dataset, val_split)
+
+    collate  = make_collate_fn()
+    bs       = cfg["training"]["batch_size"]
+    train_dl = DataLoader(train_ds, batch_size=bs, shuffle=True,
+                          num_workers=0, collate_fn=collate, pin_memory=True)
+    val_dl   = DataLoader(val_ds,   batch_size=bs, shuffle=False,
+                          num_workers=0, collate_fn=collate, pin_memory=True)
+
+    model = build_model(args.method, cfg, num_classes)
+    print(f"Method: {args.method} | Trainable params: {model.count_trainable_params():,}")
+
+    run_name = f"{args.method}_{args.dataset}_seed{args.seed}"
+    trainer  = SSADPTrainer(
+        model=model,
+        train_loader=train_dl,
+        val_loader=val_dl,
+        num_classes=num_classes,
+        lr=cfg["training"]["lr"],
+        weight_decay=cfg["training"]["weight_decay"],
+        max_epochs=cfg["training"]["max_epochs"],
+        patience=cfg["training"]["patience"],
+        lambda_pred_max=cfg["ss_adp"]["lambda_pred_max"],
+        warmup_epochs=cfg["ss_adp"]["warmup_epochs"],
+        device=args.device,
+        save_dir=args.out_dir,
+        run_name=run_name,
+    )
+
+    result = trainer.train()
+    result["method"]  = args.method
+    result["dataset"] = args.dataset
+    result["seed"]    = args.seed
+    out = Path(args.out_dir) / f"{run_name}_result.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2))
+    print(f"Final val accuracy: {result['final_val_acc']:.4f}")
+
+
+if __name__ == "__main__":
+    main()
