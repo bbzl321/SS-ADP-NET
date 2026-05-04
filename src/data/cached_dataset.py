@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from typing import List, Optional
+import numpy as np
 import torch
 from torch.utils.data import Dataset
 
@@ -8,7 +9,8 @@ from torch.utils.data import Dataset
 class CachedFeatureDataset(Dataset):
     """
     Reads pre-extracted LLaMA hidden states from disk.
-    Returns items as dicts with 'hidden_states' (list of tensors), 'attention_mask', 'labels'.
+    Supports .npy memmap format (primary) and legacy .pt format.
+    Returns items with float32 hidden states.
     """
 
     def __init__(
@@ -24,14 +26,28 @@ class CachedFeatureDataset(Dataset):
 
         if layer_indices is None:
             layer_indices = list(range(num_layers + 1))
+        self.layer_indices = layer_indices
 
-        self.hidden_states = [
-            torch.load(base / f"hidden_layer_{l:02d}.pt", map_location="cpu", weights_only=True)
-            for l in layer_indices
-        ]
-        self.attention_mask = torch.load(base / "attention_mask.pt", map_location="cpu", weights_only=True)
-        self.labels         = torch.load(base / "labels.pt",         map_location="cpu", weights_only=True)
-        self.layer_indices  = layer_indices
+        # Load hidden states — .npy (memmap-friendly) preferred, fallback to .pt
+        self.hidden_states: List = []
+        for l in layer_indices:
+            npy_path = base / f"hidden_layer_{l:02d}.npy"
+            pt_path  = base / f"hidden_layer_{l:02d}.pt"
+            if npy_path.exists():
+                self.hidden_states.append(np.load(str(npy_path), mmap_mode="r"))
+            else:
+                t = torch.load(pt_path, map_location="cpu", weights_only=True)
+                self.hidden_states.append(t.numpy())
+
+        mask_npy = base / "attention_mask.npy"
+        lbl_npy  = base / "labels.npy"
+        if mask_npy.exists():
+            self._mask   = np.load(str(mask_npy))
+            self._labels = np.load(str(lbl_npy))
+        else:
+            self._mask   = torch.load(base / "attention_mask.pt", map_location="cpu", weights_only=True).numpy()
+            self._labels = torch.load(base / "labels.pt",         map_location="cpu", weights_only=True).numpy()
+
         self.N = meta["N"]
 
     def __len__(self) -> int:
@@ -39,9 +55,12 @@ class CachedFeatureDataset(Dataset):
 
     def __getitem__(self, idx: int) -> dict:
         return {
-            "hidden_states":  [h[idx] for h in self.hidden_states],
-            "attention_mask": self.attention_mask[idx],
-            "labels":         self.labels[idx],
+            "hidden_states": [
+                torch.from_numpy(np.array(h[idx], dtype=np.float32))
+                for h in self.hidden_states
+            ],
+            "attention_mask": torch.from_numpy(np.array(self._mask[idx], dtype=np.int64)),
+            "labels":         torch.tensor(int(self._labels[idx]), dtype=torch.long),
         }
 
 
