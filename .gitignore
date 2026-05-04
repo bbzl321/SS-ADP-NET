@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+
+# Large feature cache (300 GB) — never commit
+results/features/
+
+# Model checkpoints — large or intermediate
+results/main/*.pt
+results/ablation/*.pt
+
+# Logs
+results/*.log
+results/extraction_log.txt
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

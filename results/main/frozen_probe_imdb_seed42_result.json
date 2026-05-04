@@ -1,0 +1,95 @@
+{
+  "run_name": "frozen_probe_imdb_seed42",
+  "best_val_acc": 1.0,
+  "final_val_acc": 1.0,
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "loss": 0.022251378730105468,
+        "accuracy": 0.9924,
+        "lambda_p": 0.03333333333333333
+      },
+      "val": {
+        "loss": 0.0006051631956694408,
+        "accuracy": 1.0,
+        "lambda_p": 0.03333333333333333
+      },
+      "time": 34.87267565727234
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "loss": 1.3002557129910031e-05,
+        "accuracy": 1.0,
+        "lambda_p": 0.06666666666666667
+      },
+      "val": {
+        "loss": 0.0005178012701611365,
+        "accuracy": 1.0,
+        "lambda_p": 0.06666666666666667
+      },
+      "time": 41.98281645774841
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "loss": 9.4746761892452e-06,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.0004695739041187963,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "time": 37.62952423095703
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "loss": 7.361614718392673e-06,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.0004314063397724155,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "time": 35.01682662963867
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "loss": 6.00041362815773e-06,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.0004055614859114485,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "time": 35.14495134353638
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "loss": 5.136528277625984e-06,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.000381514189766051,
+        "accuracy": 1.0,
+        "lambda_p": 0.1
+      },
+      "time": 40.25306558609009
+    }
+  ],
+  "trainable_params": 8194,
+  "method": "frozen_probe",
+  "dataset": "imdb",
+  "seed": 42
+}

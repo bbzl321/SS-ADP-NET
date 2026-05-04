@@ -1,0 +1,151 @@
+{
+  "run_name": "frozen_probe_ag_news_seed123",
+  "best_val_acc": 0.897,
+  "final_val_acc": 0.897,
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "loss": 0.753001035118103,
+        "accuracy": 0.775,
+        "lambda_p": 0.03333333333333333
+      },
+      "val": {
+        "loss": 0.4856352031826973,
+        "accuracy": 0.849,
+        "lambda_p": 0.03333333333333333
+      },
+      "time": 34.78232526779175
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "loss": 0.28600050081014633,
+        "accuracy": 0.9136,
+        "lambda_p": 0.06666666666666667
+      },
+      "val": {
+        "loss": 0.40510056710243225,
+        "accuracy": 0.876,
+        "lambda_p": 0.06666666666666667
+      },
+      "time": 39.2283136844635
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "loss": 0.22960423465371133,
+        "accuracy": 0.9272,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.38908850580453874,
+        "accuracy": 0.885,
+        "lambda_p": 0.1
+      },
+      "time": 35.48496866226196
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "loss": 0.18732310101389885,
+        "accuracy": 0.9392,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.4110955597758293,
+        "accuracy": 0.87,
+        "lambda_p": 0.1
+      },
+      "time": 30.59359884262085
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "loss": 0.16039071853160858,
+        "accuracy": 0.952,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.3730416553914547,
+        "accuracy": 0.897,
+        "lambda_p": 0.1
+      },
+      "time": 32.586530685424805
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "loss": 0.14410423511564732,
+        "accuracy": 0.9538,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.3839192015230656,
+        "accuracy": 0.886,
+        "lambda_p": 0.1
+      },
+      "time": 34.83573293685913
+    },
+    {
+      "epoch": 7,
+      "train": {
+        "loss": 0.11964117522090674,
+        "accuracy": 0.964,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.4238827438503504,
+        "accuracy": 0.882,
+        "lambda_p": 0.1
+      },
+      "time": 30.1080584526062
+    },
+    {
+      "epoch": 8,
+      "train": {
+        "loss": 0.10458570219874382,
+        "accuracy": 0.9664,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.3736788034513593,
+        "accuracy": 0.894,
+        "lambda_p": 0.1
+      },
+      "time": 23.81532597541809
+    },
+    {
+      "epoch": 9,
+      "train": {
+        "loss": 0.09628428335860371,
+        "accuracy": 0.971,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.38436968725174664,
+        "accuracy": 0.885,
+        "lambda_p": 0.1
+      },
+      "time": 30.341407775878906
+    },
+    {
+      "epoch": 10,
+      "train": {
+        "loss": 0.08862472963035106,
+        "accuracy": 0.9734,
+        "lambda_p": 0.1
+      },
+      "val": {
+        "loss": 0.39001345132291315,
+        "accuracy": 0.885,
+        "lambda_p": 0.1
+      },
+      "time": 29.79151439666748
+    }
+  ],
+  "trainable_params": 16388,
+  "method": "frozen_probe",
+  "dataset": "ag_news",
+  "seed": 123
+}

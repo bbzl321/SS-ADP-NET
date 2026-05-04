@@ -56,21 +56,20 @@ def test_deep_supervision_param_count():
 
 
 def test_houlsby_shapes():
-    hidden = [torch.randn(2, 10, 64) for _ in range(33)]
+    hidden = [torch.randn(2, 10, 64) for _ in range(12)]
     mask = torch.ones(2, 10, dtype=torch.long)
-    m = HoulsbyAdapterClassifier(64, 32, 2, bottleneck=8)
+    m = HoulsbyAdapterClassifier(64, 2, bottleneck=8)
     logits, loss = m(hidden, mask)
     assert logits.shape == (2, 2)
     assert loss.item() == 0.0
 
 
 def test_houlsby_param_count():
-    m = HoulsbyAdapterClassifier(4096, 32, 2, bottleneck=64)
+    m = HoulsbyAdapterClassifier(4096, 2, bottleneck=64)
     n = m.count_trainable_params()
-    # 32 adapters x (4096*64 + 64 + 64*4096 + 4096) + classifier (4096*2 + 2)
-    # Each LayerAdapter: down (4096*64+64) + up (64*4096+4096) = 262144+64+262144+4096 = 528448
-    # 32 x 528448 + (4096*2+2) = 16,910,336 + 8194 = 16,918,530
-    assert n > 500_000  # rough check: much larger than frozen probe
+    # 1 adapter: down(4096*64+64) + up(64*4096+4096) + classifier(4096*2+2)
+    # = 262208 + 266240 + 8194 = 536,642
+    assert 500_000 < n < 600_000
 
 
 def test_ia3_shapes():

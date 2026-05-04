@@ -11,12 +11,16 @@ def _make_fake_cache(tmp_dir, N=20, T=16, hidden_size=64, num_layers=4):
     """Create a fake cache using .npy format (matches feature_extractor output)."""
     base = Path(tmp_dir) / "sst2" / "train"
     base.mkdir(parents=True)
-    for l in range(num_layers + 1):
+    extracted_layers = list(range(num_layers + 1))
+    for l in extracted_layers:
         arr = np.random.randn(N, T, hidden_size).astype(np.float16)
         np.save(str(base / f"hidden_layer_{l:02d}.npy"), arr)
     np.save(str(base / "attention_mask.npy"), np.ones((N, T), dtype=np.int32))
     np.save(str(base / "labels.npy"), np.random.randint(0, 2, size=(N,), dtype=np.int64))
-    meta = {"dataset": "sst2", "split": "train", "N": N, "T": T, "num_layers": num_layers}
+    meta = {
+        "dataset": "sst2", "split": "train", "N": N, "T": T,
+        "num_layers": num_layers, "extracted_layers": extracted_layers,
+    }
     (base / "meta.json").write_text(json.dumps(meta))
     return str(Path(tmp_dir))
 

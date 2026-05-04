@@ -39,41 +39,43 @@ DATASET_TO_CFG = {
     "mnli":    "configs/mnli_ss_adp.yaml",
 }
 
+# Segment starts are list-relative indices into extracted_layers [6,7,8,9,15,16,17,18,24,25,26,32]
+# Backbone layer → list index: 6→0, 7→1, 8→2, 9→3, 15→4, 16→5, 17→6, 18→7, 24→8, 25→9, 26→10, 32→11
 ABLATION_CONFIGS = {
     "segment_position": [
-        {"name": "early_only",  "segments": [{"start": 6,  "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
-        {"name": "middle_only", "segments": [{"start": 15, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
-        {"name": "late_only",   "segments": [{"start": 24, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
-        {"name": "early_late",  "segments": [{"start": 6,  "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                             {"start": 24, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
-        {"name": "all_three",   "segments": [{"start": 6,  "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                             {"start": 15, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                             {"start": 24, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
+        {"name": "early_only",  "segments": [{"start": 0, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
+        {"name": "middle_only", "segments": [{"start": 4, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
+        {"name": "late_only",   "segments": [{"start": 8, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
+        {"name": "early_late",  "segments": [{"start": 0, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                             {"start": 8, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
+        {"name": "all_three",   "segments": [{"start": 0, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                             {"start": 4, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                             {"start": 8, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
     ],
     "segment_depth": [
-        {"name": "depth1", "segments": [{"start": 6,  "depth": 1, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 15, "depth": 1, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 24, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
-        {"name": "depth2", "segments": [{"start": 6,  "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 15, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 24, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
-        {"name": "depth3", "segments": [{"start": 6,  "depth": 3, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 15, "depth": 3, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 24, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
+        {"name": "depth1", "segments": [{"start": 0, "depth": 1, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 4, "depth": 1, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 8, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
+        {"name": "depth2", "segments": [{"start": 0, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 4, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 8, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
+        {"name": "depth3", "segments": [{"start": 0, "depth": 3, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 4, "depth": 3, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 8, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
     ],
     "aux_dim": [
-        {"name": "aux32",  "segments": [{"start": 6,  "depth": 2, "aux_dim": 32,  "bottleneck": 64,  "loss_weight": 1.0},
-                                        {"start": 15, "depth": 2, "aux_dim": 32,  "bottleneck": 64,  "loss_weight": 1.0},
-                                        {"start": 24, "depth": 1, "aux_dim": 32,  "bottleneck": 64,  "loss_weight": 0.5}]},
-        {"name": "aux64",  "segments": [{"start": 6,  "depth": 2, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 1.0},
-                                        {"start": 15, "depth": 2, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 1.0},
-                                        {"start": 24, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
-        {"name": "aux128", "segments": [{"start": 6,  "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 15, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                        {"start": 24, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
-        {"name": "aux256", "segments": [{"start": 6,  "depth": 2, "aux_dim": 256, "bottleneck": 512, "loss_weight": 1.0},
-                                        {"start": 15, "depth": 2, "aux_dim": 256, "bottleneck": 512, "loss_weight": 1.0},
-                                        {"start": 24, "depth": 1, "aux_dim": 128, "bottleneck": 256, "loss_weight": 0.5}]},
+        {"name": "aux32",  "segments": [{"start": 0, "depth": 2, "aux_dim": 32,  "bottleneck": 64,  "loss_weight": 1.0},
+                                        {"start": 4, "depth": 2, "aux_dim": 32,  "bottleneck": 64,  "loss_weight": 1.0},
+                                        {"start": 8, "depth": 1, "aux_dim": 32,  "bottleneck": 64,  "loss_weight": 0.5}]},
+        {"name": "aux64",  "segments": [{"start": 0, "depth": 2, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 1.0},
+                                        {"start": 4, "depth": 2, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 1.0},
+                                        {"start": 8, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
+        {"name": "aux128", "segments": [{"start": 0, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 4, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                        {"start": 8, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
+        {"name": "aux256", "segments": [{"start": 0, "depth": 2, "aux_dim": 256, "bottleneck": 512, "loss_weight": 1.0},
+                                        {"start": 4, "depth": 2, "aux_dim": 256, "bottleneck": 512, "loss_weight": 1.0},
+                                        {"start": 8, "depth": 1, "aux_dim": 128, "bottleneck": 256, "loss_weight": 0.5}]},
     ],
     "loss_lambda": [
         {"name": "lambda0",   "lambda_pred_max": 0.0},
@@ -83,12 +85,12 @@ ABLATION_CONFIGS = {
         {"name": "lambda10",  "lambda_pred_max": 1.0},
     ],
     "num_segments": [
-        {"name": "seg1", "segments": [{"start": 15, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
-        {"name": "seg2", "segments": [{"start": 6,  "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                      {"start": 15, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
-        {"name": "seg3", "segments": [{"start": 6,  "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                      {"start": 15, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
-                                      {"start": 24, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
+        {"name": "seg1", "segments": [{"start": 4, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
+        {"name": "seg2", "segments": [{"start": 0, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                      {"start": 4, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0}]},
+        {"name": "seg3", "segments": [{"start": 0, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                      {"start": 4, "depth": 2, "aux_dim": 128, "bottleneck": 256, "loss_weight": 1.0},
+                                      {"start": 8, "depth": 1, "aux_dim": 64,  "bottleneck": 128, "loss_weight": 0.5}]},
     ],
 }
 
@@ -105,9 +107,9 @@ def run_one(name, variant_cfg, base_cfg, dataset, seed, out_dir, axis):
     train_ds = CachedFeatureDataset(base_cfg["data"]["cache_dir"], dataset, tr_s)
     val_ds   = CachedFeatureDataset(base_cfg["data"]["cache_dir"], dataset, val_s)
     train_dl = DataLoader(train_ds, batch_size=bs, shuffle=True,
-                          num_workers=0, collate_fn=collate, pin_memory=True)
+                          num_workers=0, collate_fn=collate, pin_memory=False)
     val_dl   = DataLoader(val_ds,   batch_size=bs, shuffle=False,
-                          num_workers=0, collate_fn=collate, pin_memory=True)
+                          num_workers=0, collate_fn=collate, pin_memory=False)
 
     segs  = variant_cfg.get("segments", base_cfg["ss_adp"]["segments"])
     lam   = variant_cfg.get("lambda_pred_max", base_cfg["ss_adp"]["lambda_pred_max"])

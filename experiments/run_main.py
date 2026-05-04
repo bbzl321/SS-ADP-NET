@@ -46,10 +46,12 @@ def build_model(method: str, cfg: dict, num_classes: int):
         return FrozenLinearProbe(main_dim, num_classes)
     elif method == "deep_supervision":
         from src.baselines.deep_supervision import DeepSupervisionClassifier
-        return DeepSupervisionClassifier(main_dim, num_classes)
+        # We load layer_indices=[0,5,10,11] → 4-element list [bl6, bl16, bl26, bl32]
+        # aux_layers are positions in that 4-element list: [0,1,2]; main uses [-1]=bl32
+        return DeepSupervisionClassifier(main_dim, num_classes, aux_layers=[0, 1, 2])
     elif method == "houlsby":
         from src.baselines.houlsby_adapter import HoulsbyAdapterClassifier
-        return HoulsbyAdapterClassifier(main_dim, num_layers, num_classes, bottleneck=64)
+        return HoulsbyAdapterClassifier(main_dim, num_classes, bottleneck=64)
     elif method == "ia3":
         from src.baselines.ia3_baseline import IA3Classifier
         return IA3Classifier(main_dim, num_classes)
@@ -84,16 +86,33 @@ def main():
     num_classes = NUM_CLASSES[args.dataset]
     tr_split, val_split = DATASET_SPLITS[args.dataset]
 
+    # Only load the layers each method actually needs to avoid reading ~800 MB/batch.
+    # Values are actual backbone layer numbers (must be in extracted_layers cache).
+    # Loaded list positions: frozen_probe/ia3/loreft/houlsby get [bl32] → [-1]=bl32 ✓
+    # deep_supervision gets [bl6, bl16, bl26, bl32] → aux_layers=[0,1,2], main=[-1] ✓
+    # ss_adp needs all 12 in order (segment starts are list-relative positions).
+    LAYER_INDICES = {
+        "frozen_probe":     [32],
+        "ia3":              [32],
+        "loreft":           [32],
+        "houlsby":          [32],
+        "deep_supervision": [6, 16, 26, 32],
+        "ss_adp":           None,
+    }
+    layer_indices = LAYER_INDICES.get(args.method)
+
     print(f"Loading cached features for {args.dataset} ...")
-    train_ds = CachedFeatureDataset(cfg["data"]["cache_dir"], args.dataset, tr_split)
-    val_ds   = CachedFeatureDataset(cfg["data"]["cache_dir"], args.dataset, val_split)
+    train_ds = CachedFeatureDataset(cfg["data"]["cache_dir"], args.dataset, tr_split,
+                                    layer_indices=layer_indices)
+    val_ds   = CachedFeatureDataset(cfg["data"]["cache_dir"], args.dataset, val_split,
+                                    layer_indices=layer_indices)
 
     collate  = make_collate_fn()
     bs       = cfg["training"]["batch_size"]
     train_dl = DataLoader(train_ds, batch_size=bs, shuffle=True,
-                          num_workers=0, collate_fn=collate, pin_memory=True)
+                          num_workers=0, collate_fn=collate, pin_memory=False)
     val_dl   = DataLoader(val_ds,   batch_size=bs, shuffle=False,
-                          num_workers=0, collate_fn=collate, pin_memory=True)
+                          num_workers=0, collate_fn=collate, pin_memory=False)
 
     model = build_model(args.method, cfg, num_classes)
     print(f"Method: {args.method} | Trainable params: {model.count_trainable_params():,}")

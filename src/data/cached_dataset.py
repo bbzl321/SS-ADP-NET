@@ -22,10 +22,13 @@ class CachedFeatureDataset(Dataset):
     ):
         base = Path(cache_dir) / dataset_name / split
         meta = json.loads((base / "meta.json").read_text())
-        num_layers = meta["num_layers"]
+        extracted = meta.get("extracted_layers", list(range(meta["num_layers"] + 1)))
 
         if layer_indices is None:
-            layer_indices = list(range(num_layers + 1))
+            layer_indices = extracted
+        missing = set(layer_indices) - set(extracted)
+        if missing:
+            raise ValueError(f"Layers {sorted(missing)} not in cache extracted_layers {extracted}")
         self.layer_indices = layer_indices
 
         # Load hidden states — .npy (memmap-friendly) preferred, fallback to .pt

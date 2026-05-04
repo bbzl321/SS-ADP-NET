@@ -80,9 +80,23 @@ class SSADPTrainer:
 
     def train(self) -> dict:
         best_val_acc, patience_cnt = 0.0, 0
-        best_ckpt = self.save_dir / f"{self.run_name}_best.pt"
+        best_ckpt   = self.save_dir / f"{self.run_name}_best.pt"
+        resume_ckpt = self.save_dir / f"{self.run_name}_resume.pt"
+        start_epoch = 1
 
-        for epoch in range(1, self.max_epochs + 1):
+        if resume_ckpt.exists():
+            ckpt = torch.load(resume_ckpt, map_location=self.device, weights_only=False)
+            self.model.load_state_dict(ckpt["model"])
+            self.optimizer.load_state_dict(ckpt["optimizer"])
+            self.scheduler.load_state_dict(ckpt["scheduler"])
+            start_epoch   = ckpt["epoch"] + 1
+            best_val_acc  = ckpt["best_val_acc"]
+            patience_cnt  = ckpt["patience_cnt"]
+            self.history  = ckpt["history"]
+            print(f"Resumed from epoch {ckpt['epoch']}  "
+                  f"(best_val_acc={best_val_acc:.4f}, patience={patience_cnt})")
+
+        for epoch in range(start_epoch, self.max_epochs + 1):
             t0  = time.time()
             tr  = self._epoch(self.train_dl, epoch, train=True)
             val = self._epoch(self.val_dl,   epoch, train=False)
@@ -102,7 +116,26 @@ class SSADPTrainer:
                 patience_cnt += 1
                 if patience_cnt >= self.patience:
                     print(f"Early stopping at epoch {epoch}")
+                    # save final resume state so a re-run sees early stop
+                    torch.save({
+                        "epoch": epoch, "model": self.model.state_dict(),
+                        "optimizer": self.optimizer.state_dict(),
+                        "scheduler": self.scheduler.state_dict(),
+                        "best_val_acc": best_val_acc,
+                        "patience_cnt": patience_cnt,
+                        "history": self.history,
+                    }, resume_ckpt)
                     break
+
+            # save resume checkpoint after every epoch
+            torch.save({
+                "epoch": epoch, "model": self.model.state_dict(),
+                "optimizer": self.optimizer.state_dict(),
+                "scheduler": self.scheduler.state_dict(),
+                "best_val_acc": best_val_acc,
+                "patience_cnt": patience_cnt,
+                "history": self.history,
+            }, resume_ckpt)
 
         self.model.load_state_dict(torch.load(best_ckpt, weights_only=True))
         final_val = self._epoch(self.val_dl, 0, train=False)
@@ -117,4 +150,5 @@ class SSADPTrainer:
         }
         out = self.save_dir / f"{self.run_name}_result.json"
         out.write_text(json.dumps(result, indent=2))
+        resume_ckpt.unlink(missing_ok=True)  # clean up: run is complete
         return result
