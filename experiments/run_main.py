@@ -53,6 +53,10 @@ def build_model(method: str, cfg: dict, num_classes: int):
     elif method == "ia3":
         from src.baselines.ia3_baseline import IA3Classifier
         return IA3Classifier(main_dim, num_classes)
+    elif method == "loreft":
+        from src.baselines.loreft_baseline import LoReFTClassifier
+        rank = cfg.get("ss_adp", {}).get("loreft_rank", 4)
+        return LoReFTClassifier(main_dim, num_classes, rank=rank)
     elif method == "ss_adp":
         from src.model.ss_adp_wrapper import SSADPClassifier
         return SSADPClassifier(main_dim, num_layers, num_classes, cfg["ss_adp"]["segments"])
@@ -63,7 +67,7 @@ def build_model(method: str, cfg: dict, num_classes: int):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--method",   required=True,
-                        choices=["frozen_probe", "deep_supervision", "houlsby", "ia3", "ss_adp"])
+                        choices=["frozen_probe", "deep_supervision", "houlsby", "ia3", "loreft", "ss_adp"])
     parser.add_argument("--dataset",  required=True,
                         choices=["sst2", "ag_news", "imdb", "mnli"])
     parser.add_argument("--seed",     type=int, default=42)
